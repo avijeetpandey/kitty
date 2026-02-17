@@ -1,0 +1,189 @@
+/* Kitty Playground - Dark theme */
+
+:root {
+    --bg: #1e1e2e;
+    --surface: #252536;
+    --border: #3d3d5c;
+    --text: #e4e4e7;
+    --muted: #9898a8;
+    --accent: #89b4fa;
+    --green: #a6e3a1;
+    --red: #f38ba8;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+#runBtn {
+    padding: 0.5rem 1rem;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#runBtn:hover {
+    filter: brightness(1.1);
+}
+
+#runBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.toggle input {
+    width: 1rem;
+    height: 1rem;
+}
+
+#speedMs {
+    width: 4rem;
+    padding: 0.35rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 0;
+    min-height: 0;
+}
+
+.editor-pane,
+.output-pane,
+.vars-pane {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem;
+    overflow: hidden;
+}
+
+.editor-pane label,
+.output-pane label,
+.vars-pane label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+}
+
+#editorHost {
+    flex: 1;
+    min-height: 200px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#editorHost .cm-editor {
+    height: 100%;
+}
+
+#editorHost .cm-scroller {
+    font-family: var(--font-mono);
+    font-size: 14px;
+}
+
+.right-pane {
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.console,
+.inspector {
+    flex: 1;
+    min-height: 120px;
+    padding: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.inspector {
+    margin-top: 0.5rem;
+}
+
+.inspector .var-line {
+    padding: 0.2rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.inspector .var-line:last-child {
+    border-bottom: none;
+}
+
+.inspector .var-name {
+    color: var(--accent);
+}
+
+.inspector .var-value {
+    color: var(--green);
+}
+
+.error {
+    color: var(--red);
+}
+
+.vars-pane {
+    flex: 0 0 auto;
+}
+
+.output-pane {
+    flex: 1;
+}

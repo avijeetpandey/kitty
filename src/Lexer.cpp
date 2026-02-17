@@ -46,9 +46,12 @@ std::vector<Token> tokenize(const std::string& source) {
     std::vector<Token> tokens;
     size_t i = 0;
     int line = 1;
+    size_t lineStart = 0;  /* index of first character of current line (for column) */
 
-    auto makeToken = [&](TokenType type, const std::string& lexeme, double numVal = 0.0) {
-        tokens.push_back(Token{type, lexeme, numVal, line});
+    auto makeToken = [&](TokenType type, const std::string& lexeme, double numVal, size_t tokenStart) {
+        int column = static_cast<int>(tokenStart - lineStart + 1);
+        if (column < 1) column = 1;
+        tokens.push_back(Token{type, lexeme, numVal, line, column});
     };
 
     while (i < source.size()) {
@@ -67,38 +70,38 @@ std::vector<Token> tokenize(const std::string& source) {
         }
 
         // Emoji keywords (multi-byte first to avoid partial matches)
-        if (matchUtf8(source, i, E_VAR_DECL))  { i += std::strlen(E_VAR_DECL);  makeToken(TokenType::VAR_DECL, std::string(E_VAR_DECL));  continue; }
-        if (matchUtf8(source, i, E_ASSIGN))    { i += std::strlen(E_ASSIGN);    makeToken(TokenType::ASSIGN,   std::string(E_ASSIGN));    continue; }
-        if (matchUtf8(source, i, E_PRINT))     { i += std::strlen(E_PRINT);     makeToken(TokenType::PRINT,    std::string(E_PRINT));     continue; }
-        if (matchUtf8(source, i, E_REPEAT))    { i += std::strlen(E_REPEAT);    makeToken(TokenType::REPEAT,   std::string(E_REPEAT));    continue; }
+        if (matchUtf8(source, i, E_VAR_DECL))  { i += std::strlen(E_VAR_DECL);  makeToken(TokenType::VAR_DECL, std::string(E_VAR_DECL), 0.0, start); continue; }
+        if (matchUtf8(source, i, E_ASSIGN))    { i += std::strlen(E_ASSIGN);    makeToken(TokenType::ASSIGN,   std::string(E_ASSIGN),    0.0, start); continue; }
+        if (matchUtf8(source, i, E_PRINT))     { i += std::strlen(E_PRINT);     makeToken(TokenType::PRINT,    std::string(E_PRINT),     0.0, start); continue; }
+        if (matchUtf8(source, i, E_REPEAT))   { i += std::strlen(E_REPEAT);    makeToken(TokenType::REPEAT,   std::string(E_REPEAT),    0.0, start); continue; }
 
-        if (matchUtf8(source, i, E_MUL_VS))    { i += std::strlen(E_MUL_VS);    makeToken(TokenType::MUL,      std::string(E_MUL_VS));    continue; }
-        if (matchUtf8(source, i, E_MUL))       { i += std::strlen(E_MUL);       makeToken(TokenType::MUL,      std::string(E_MUL));       continue; }
-        if (matchUtf8(source, i, E_PLUS))      { i += std::strlen(E_PLUS);      makeToken(TokenType::PLUS,     std::string(E_PLUS));      continue; }
-        if (matchUtf8(source, i, E_MINUS))     { i += std::strlen(E_MINUS);     makeToken(TokenType::MINUS,    std::string(E_MINUS));     continue; }
-        if (matchUtf8(source, i, E_DIV))       { i += std::strlen(E_DIV);       makeToken(TokenType::DIV,      std::string(E_DIV));       continue; }
-        if (matchUtf8(source, i, E_IF))        { i += std::strlen(E_IF);        makeToken(TokenType::IF,       std::string(E_IF));        continue; }
+        if (matchUtf8(source, i, E_MUL_VS))    { i += std::strlen(E_MUL_VS);    makeToken(TokenType::MUL,      std::string(E_MUL_VS),    0.0, start); continue; }
+        if (matchUtf8(source, i, E_MUL))       { i += std::strlen(E_MUL);       makeToken(TokenType::MUL,      std::string(E_MUL),       0.0, start); continue; }
+        if (matchUtf8(source, i, E_PLUS))      { i += std::strlen(E_PLUS);      makeToken(TokenType::PLUS,     std::string(E_PLUS),       0.0, start); continue; }
+        if (matchUtf8(source, i, E_MINUS))     { i += std::strlen(E_MINUS);     makeToken(TokenType::MINUS,   std::string(E_MINUS),      0.0, start); continue; }
+        if (matchUtf8(source, i, E_DIV))       { i += std::strlen(E_DIV);       makeToken(TokenType::DIV,      std::string(E_DIV),        0.0, start); continue; }
+        if (matchUtf8(source, i, E_IF))        { i += std::strlen(E_IF);        makeToken(TokenType::IF,      std::string(E_IF),         0.0, start); continue; }
         // ASCII math operators (alternative to emoji)
-        if (source[i] == '+') { ++i; makeToken(TokenType::PLUS,  "+"); continue; }
-        if (source[i] == '-') { ++i; makeToken(TokenType::MINUS, "-"); continue; }
-        if (source[i] == '*') { ++i; makeToken(TokenType::MUL,   "*"); continue; }
-        if (source[i] == '/') { ++i; makeToken(TokenType::DIV,   "/"); continue; }
-        if (matchUtf8(source, i, E_ELSE))      { i += std::strlen(E_ELSE);      makeToken(TokenType::ELSE,     std::string(E_ELSE));      continue; }
-        if (matchUtf8(source, i, E_INPUT))     { i += std::strlen(E_INPUT);     makeToken(TokenType::INPUT,    std::string(E_INPUT));     continue; }
+        if (source[i] == '+') { ++i; makeToken(TokenType::PLUS,  "+", 0.0, start); continue; }
+        if (source[i] == '-') { ++i; makeToken(TokenType::MINUS, "-", 0.0, start); continue; }
+        if (source[i] == '*') { ++i; makeToken(TokenType::MUL,   "*", 0.0, start); continue; }
+        if (source[i] == '/') { ++i; makeToken(TokenType::DIV,   "/", 0.0, start); continue; }
+        if (matchUtf8(source, i, E_ELSE))      { i += std::strlen(E_ELSE);      makeToken(TokenType::ELSE,     std::string(E_ELSE),       0.0, start); continue; }
+        if (matchUtf8(source, i, E_INPUT))     { i += std::strlen(E_INPUT);     makeToken(TokenType::INPUT,   std::string(E_INPUT),      0.0, start); continue; }
 
         // Comparison operators (two-char before single-char)
-        if (i + 2 <= source.size() && source.substr(i, 2) == "==") { i += 2; makeToken(TokenType::EQ, "=="); continue; }
-        if (i + 2 <= source.size() && source.substr(i, 2) == "!=") { i += 2; makeToken(TokenType::NE, "!="); continue; }
-        if (i + 2 <= source.size() && source.substr(i, 2) == "<=") { i += 2; makeToken(TokenType::LE, "<="); continue; }
-        if (i + 2 <= source.size() && source.substr(i, 2) == ">=") { i += 2; makeToken(TokenType::GE, ">="); continue; }
-        if (source[i] == '<') { ++i; makeToken(TokenType::LT, "<"); continue; }
-        if (source[i] == '>') { ++i; makeToken(TokenType::GT, ">"); continue; }
+        if (i + 2 <= source.size() && source.substr(i, 2) == "==") { i += 2; makeToken(TokenType::EQ, "==", 0.0, start); continue; }
+        if (i + 2 <= source.size() && source.substr(i, 2) == "!=") { i += 2; makeToken(TokenType::NE, "!=", 0.0, start); continue; }
+        if (i + 2 <= source.size() && source.substr(i, 2) == "<=") { i += 2; makeToken(TokenType::LE, "<=", 0.0, start); continue; }
+        if (i + 2 <= source.size() && source.substr(i, 2) == ">=") { i += 2; makeToken(TokenType::GE, ">=", 0.0, start); continue; }
+        if (source[i] == '<') { ++i; makeToken(TokenType::LT, "<", 0.0, start); continue; }
+        if (source[i] == '>') { ++i; makeToken(TokenType::GT, ">", 0.0, start); continue; }
 
         // Single-char punctuation (ASCII)
-        if (source[i] == '(') { ++i; makeToken(TokenType::LEFT_PAREN,  "("); continue; }
-        if (source[i] == ')') { ++i; makeToken(TokenType::RIGHT_PAREN, ")"); continue; }
-        if (source[i] == '{') { ++i; makeToken(TokenType::LEFT_BRACE,  "{"); continue; }
-        if (source[i] == '}') { ++i; makeToken(TokenType::RIGHT_BRACE, "}"); continue; }
+        if (source[i] == '(') { ++i; makeToken(TokenType::LEFT_PAREN,  "(", 0.0, start); continue; }
+        if (source[i] == ')') { ++i; makeToken(TokenType::RIGHT_PAREN, ")", 0.0, start); continue; }
+        if (source[i] == '{') { ++i; makeToken(TokenType::LEFT_BRACE,  "{", 0.0, start); continue; }
+        if (source[i] == '}') { ++i; makeToken(TokenType::RIGHT_BRACE, "}", 0.0, start); continue; }
 
         // String: " ... "
         if (source[i] == '"') {
@@ -123,7 +126,7 @@ std::vector<Token> tokenize(const std::string& source) {
             if (i >= source.size())
                 throw std::runtime_error(std::string("Unterminated string at line ") + std::to_string(line));
             ++i;  // closing "
-            makeToken(TokenType::STRING, "\"" + value + "\"");
+            makeToken(TokenType::STRING, "\"" + value + "\"", 0.0, start);
             continue;
         }
 
@@ -138,7 +141,7 @@ std::vector<Token> tokenize(const std::string& source) {
             }
             std::string numStr = source.substr(numStart, i - numStart);
             double val = std::stod(numStr);
-            makeToken(TokenType::NUMBER, numStr, val);
+            makeToken(TokenType::NUMBER, numStr, val, numStart);
             continue;
         }
 
@@ -157,23 +160,23 @@ std::vector<Token> tokenize(const std::string& source) {
                     } else
                         break;
                 }
-                makeToken(TokenType::IDENTIFIER, source.substr(idStart, i - idStart));
+                makeToken(TokenType::IDENTIFIER, source.substr(idStart, i - idStart), 0.0, idStart);
                 continue;
             }
         }
 
         // Whitespace
-        if (source[i] == '\n') { ++i; ++line; continue; }
+        if (source[i] == '\n') { ++i; ++line; lineStart = i; continue; }
         if (source[i] == ' ' || source[i] == '\t' || source[i] == '\r') { ++i; continue; }
 
         // Unknown: advance one UTF-8 code point or one byte
         size_t ulen = utf8CodePointLength(source, i);
         if (ulen) i += ulen;
         else ++i;
-        makeToken(TokenType::INVALID, source.substr(start, i - start));
+        makeToken(TokenType::INVALID, source.substr(start, i - start), 0.0, start);
     }
 
-    makeToken(TokenType::END_OF_FILE, "");
+    makeToken(TokenType::END_OF_FILE, "", 0.0, i);
     return tokens;
 }
 

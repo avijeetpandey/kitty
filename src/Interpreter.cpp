@@ -2,6 +2,8 @@
 #include <format>
 #include <iostream>
 #include <stdexcept>
+#include <thread>
+#include <chrono>
 #include <variant>
 
 namespace kitty {
@@ -24,7 +26,19 @@ void Interpreter::run(const Program& program,
         execute(stmt);
 }
 
+void Interpreter::onBeforeStatement(int line) {
+    if (debugCallback_)
+        debugCallback_(line, environment_);
+    if (stepDelayMs_ > 0) {
+        if (sleepFn_)
+            sleepFn_(stepDelayMs_);
+        else
+            std::this_thread::sleep_for(std::chrono::milliseconds(stepDelayMs_));
+    }
+}
+
 void Interpreter::execute(const Stmt& stmt) {
+    onBeforeStatement(getStmtLine(stmt));
     std::visit([this](const auto& s) {
         using T = std::decay_t<decltype(s)>;
         if constexpr (std::is_same_v<T, std::shared_ptr<VarDeclStmt>>) {

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kitty Playground</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>🐱 Kitty Playground</h1>
+        <div class="controls">
+            <button id="runBtn" type="button">Run</button>
+            <label class="toggle">
+                <input type="checkbox" id="slowMode" />
+                <span>Debug / Slow Mode</span>
+            </label>
+            <input type="number" id="speedMs" value="200" min="0" max="2000" step="50" title="Delay (ms) between steps" />
+        </div>
+    </header>
+    <main>
+        <section class="editor-pane">
+            <label>Editor</label>
+            <div id="editorHost"></div>
+        </section>
+        <section class="right-pane">
+            <div class="output-pane">
+                <label>Output</label>
+                <div id="output" class="console"></div>
+            </div>
+            <div class="vars-pane">
+                <label>Variables</label>
+                <div id="variables" class="inspector"></div>
+            </div>
+        </section>
+    </main>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

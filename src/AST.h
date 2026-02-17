@@ -1,6 +1,7 @@
 #ifndef KITTY_AST_H
 #define KITTY_AST_H
 
+#include "SourceLocation.h"
 #include <memory>
 #include <string>
 #include <vector>
@@ -44,7 +45,7 @@ struct VariableExpr {
 
 struct InputExpr {};
 
-// Statements
+// Statements (each carries SourceLocation for debugger and errors)
 struct VarDeclStmt;
 struct PrintStmt;
 struct IfStmt;
@@ -60,33 +61,38 @@ using Stmt = std::variant<
 >;
 
 struct VarDeclStmt {
+    SourceLocation location;
     std::string name;
     Expr value;
 };
 
 struct PrintStmt {
+    SourceLocation location;
     Expr expression;
 };
 
 struct IfStmt {
+    SourceLocation location;
     Expr condition;
     std::vector<Stmt> thenBody;
     std::vector<Stmt> elseBody;
 };
 
 struct RepeatStmt {
+    SourceLocation location;
     Expr count;
     std::vector<Stmt> body;
 };
 
 struct BlockStmt {
+    SourceLocation location;
     std::vector<Stmt> statements;
 };
 
 // Program = list of statements
 using Program = std::vector<Stmt>;
 
-// Helper constructors
+// Helper constructors (location set by parser)
 inline std::shared_ptr<NumberExpr> makeNumber(double v) {
     return std::make_shared<NumberExpr>(NumberExpr{v});
 }
@@ -101,6 +107,11 @@ inline std::shared_ptr<BinaryExpr> makeBinary(Expr l, std::string op, Expr r) {
 }
 inline std::shared_ptr<InputExpr> makeInput() {
     return std::make_shared<InputExpr>(InputExpr{});
+}
+
+/** Returns the source line number of the given statement (for debugger). */
+inline int getStmtLine(const Stmt& stmt) {
+    return std::visit([](const auto& s) { return s->location.line; }, stmt);
 }
 
 }  // namespace kitty

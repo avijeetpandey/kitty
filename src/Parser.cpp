@@ -1,4 +1,5 @@
 #include "Parser.h"
+#include "SourceLocation.h"
 #include <format>
 #include <stdexcept>
 
@@ -70,22 +71,25 @@ private:
     }
 
     Stmt parseVarDecl() {
+        SourceLocation loc{peek().line, peek().column};
         advance();  // VAR_DECL
         if (!check(TokenType::IDENTIFIER))
             throw ParseError(std::format("Expected variable name at line {}", peek().line));
         std::string name = advance().lexeme;
         expect(TokenType::ASSIGN, "👈");
         Expr value = parseExpression();
-        return std::make_shared<VarDeclStmt>(VarDeclStmt{name, value});
+        return std::make_shared<VarDeclStmt>(VarDeclStmt{loc, name, value});
     }
 
     Stmt parsePrint() {
+        SourceLocation loc{peek().line, peek().column};
         advance();  // PRINT
         Expr expr = parseExpression();
-        return std::make_shared<PrintStmt>(PrintStmt{expr});
+        return std::make_shared<PrintStmt>(PrintStmt{loc, expr});
     }
 
     Stmt parseIf() {
+        SourceLocation loc{peek().line, peek().column};
         advance();  // IF
         Expr condition = parseExpression();
         expect(TokenType::LEFT_BRACE, "{");
@@ -98,16 +102,17 @@ private:
             elseBody = parseBlock();
             expect(TokenType::RIGHT_BRACE, "}");
         }
-        return std::make_shared<IfStmt>(IfStmt{condition, thenBody, elseBody});
+        return std::make_shared<IfStmt>(IfStmt{loc, condition, thenBody, elseBody});
     }
 
     Stmt parseRepeat() {
+        SourceLocation loc{peek().line, peek().column};
         advance();  // REPEAT
         Expr count = parseExpression();
         expect(TokenType::LEFT_BRACE, "{");
         std::vector<Stmt> body = parseBlock();
         expect(TokenType::RIGHT_BRACE, "}");
-        return std::make_shared<RepeatStmt>(RepeatStmt{count, body});
+        return std::make_shared<RepeatStmt>(RepeatStmt{loc, count, body});
     }
 
     std::vector<Stmt> parseBlock() {

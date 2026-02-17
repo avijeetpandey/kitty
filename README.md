@@ -203,6 +203,19 @@ Example:
 
 ---
 
+## Time Travel Debugger & Web Playground
+
+- **Source mapping:** Every AST statement has a `SourceLocation` (line, column). The lexer tracks line and column; the interpreter reports the current line to a debug callback.
+- **Debug callback:** Before each statement the interpreter can call `DebugCallback(line_number, environment)`. Use `Interpreter::setDebugCallback()` and `setStepDelayMs()` for Slow Mode.
+- **WebAssembly build:** Build with Emscripten to get `kitty.js` and `kitty.wasm` for the browser:
+  ```bash
+  emcmake cmake -B build_wasm -S .
+  emmake cmake --build build_wasm
+  cp build_wasm/kitty.js build_wasm/kitty.wasm web/
+  ```
+  Then serve the `web/` directory (e.g. `npx serve web`) and open the playground. Use **Run** and **Debug / Slow Mode**; output and variables appear in the right pane.
+- **Tests:** `./build/debugger_tests` runs the debugger unit tests (GTest).
+
 ## Project layout
 
 ```
@@ -211,6 +224,7 @@ kitty/
 ├── README.md
 ├── include/
 │   ├── TokenType.h
+│   ├── SourceLocation.h
 │   ├── Lexer.h
 │   ├── Parser.h
 │   └── Interpreter.h
@@ -219,15 +233,19 @@ kitty/
 │   ├── Lexer.cpp
 │   ├── Parser.cpp
 │   ├── Interpreter.cpp
+│   ├── bindings.cpp   # Emscripten (WASM)
 │   └── AST.h
+├── web/
+│   ├── index.html
+│   ├── style.css
+│   └── app.js
 ├── examples/
 │   ├── hello.kity
 │   ├── guess.kity
 │   └── ...
 ├── tests/
 │   ├── test_kitty.cpp
-│   └── samples/         # .kity files used by tests
-│       └── ...
+│   └── DebuggerTests.cpp
 └── build/                # created by cmake -B build
     └── kitty
 ```
