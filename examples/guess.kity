@@ -1,0 +1,9 @@
+🧶 Guess a number (1–10). You have one try!
+😺 "Enter your guess (1-10):"
+📦 guess 👈 🎤
+❓ guess == 7 {
+    😺 "You got it! 🎉"
+}
+🙀 {
+    😺 "Not quite. The number was 7!"
+}

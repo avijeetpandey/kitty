@@ -1,0 +1,17 @@
+🧶 Hello Kitty - a simple program
+😺 "Hello World"
+📦 score 👈 10
+😺 score
+😺 score ➕ 5
+🔄 3 {
+    😺 "Meow!"
+}
+❓ 1 {
+    😺 "Condition is true!"
+}
+❓ score == 10 {
+    😺 "Score is exactly 10!"
+}
+🙀 {
+    😺 "Score is not 10"
+}
